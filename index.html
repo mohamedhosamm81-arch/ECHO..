@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECHO – Enter the Echo Realm</title>
+  <meta name="description"
+    content="ECHO – Face your reflection. An immersive adaptive AI gaming experience powered by the Mirror Mage." />
+  <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+  <style>
+    /* Loading screen only */
+    body {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      background: var(--clr-bg);
+      transition: opacity 0.8s ease;
+    }
+
+    .loader-logo {
+      font-family: var(--font-title);
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 900;
+      letter-spacing: 0.4em;
+      color: var(--clr-primary);
+      animation: flicker 4s infinite, float 4s ease-in-out infinite;
+      text-shadow: 0 0 20px #00f0ff, 0 0 60px rgba(0, 240, 255, 0.5), 0 0 120px rgba(0, 240, 255, 0.2);
+      position: relative;
+    }
+
+    .loader-logo::before,
+    .loader-logo::after {
+      content: 'ECHO';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .loader-logo::before {
+      color: var(--clr-secondary);
+      animation: glitch 3.5s infinite 0.1s;
+      text-shadow: none;
+      opacity: 0.5;
+    }
+
+    .loader-logo::after {
+      color: var(--clr-accent);
+      animation: glitch 3.5s infinite 0.2s;
+      text-shadow: none;
+      opacity: 0.3;
+    }
+
+    .loader-subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(0.8rem, 2vw, 1.1rem);
+      color: var(--clr-muted);
+      letter-spacing: 8px;
+      margin-top: 1rem;
+      text-transform: uppercase;
+      animation: fadeInUp 1.5s ease 0.5s both;
+    }
+
+    .loader-bar-wrap {
+      margin-top: 3rem;
+      width: clamp(200px, 40vw, 400px);
+      animation: fadeInUp 1s ease 1s both;
+    }
+
+    .loader-bar-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--clr-primary-dim), var(--clr-primary));
+      border-radius: 2px;
+      box-shadow: var(--glow-cyan);
+      transition: width 0.1s linear;
+    }
+
+    .loader-status {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--clr-muted);
+      letter-spacing: 2px;
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    .loader-pct {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--clr-primary);
+      float: right;
+    }
+
+    /* scanning ring */
+    .loader-ring {
+      position: absolute;
+      width: clamp(200px, 30vw, 320px);
+      height: clamp(200px, 30vw, 320px);
+      border-radius: 50%;
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      animation: rotate-slow 8s linear infinite;
+    }
+
+    .loader-ring::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: var(--clr-primary);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .loader-ring.r2 {
+      width: clamp(260px, 40vw, 420px);
+      height: clamp(260px, 40vw, 420px);
+      animation: rotate-slow 12s linear infinite reverse;
+      border-color: rgba(191, 0, 255, 0.12);
+      animation-delay: -3s;
+    }
+
+    .loader-ring.r2::before {
+      background: var(--clr-secondary);
+      box-shadow: var(--glow-purple);
+    }
+
+    /* hex grid overlay */
+    .hex-grid {
+      position: fixed;
+      inset: 0;
+      opacity: 0.4;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="hex-grid"></div>
+
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <div class="loader-ring r2"></div>
+    <div class="loader-logo">ECHO</div>
+    <p class="loader-subtitle">Face Your Reflection</p>
+    <div class="loader-bar-wrap">
+      <div style="display:flex;justify-content:space-between;">
+        <span class="loader-status" id="status-text">Initializing Neural Matrix...</span>
+        <span class="loader-pct" id="pct-text">0%</span>
+      </div>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Loading sequence
+    const messages = [
+      'Initializing Neural Matrix...',
+      'Loading Mirror Mage AI...',
+      'Calibrating Echo Systems...',
+      'Synchronizing Temporal Echoes...',
+      'Preparing Combat Algorithms...',
+      'Reality Distortion Active...',
+      'Enter the Echo Realm...',
+    ];
+
+    let progress = 0;
+    let msgIdx = 0;
+    const bar = document.getElementById('loader-bar');
+    const status = document.getElementById('status-text');
+    const pct = document.getElementById('pct-text');
+
+    function tick() {
+      progress += Math.random() * 4 + 1.5;
+      if (progress > 100) progress = 100;
+
+      bar.style.width = progress + '%';
+      pct.textContent = Math.floor(progress) + '%';
+
+      const newIdx = Math.floor((progress / 100) * messages.length);
+      if (newIdx !== msgIdx && newIdx < messages.length) {
+        msgIdx = newIdx;
+        status.style.opacity = 0;
+        setTimeout(() => {
+          status.textContent = messages[msgIdx];
+          status.style.transition = 'opacity 0.4s';
+          status.style.opacity = 1;
+        }, 200);
+      }
+
+      if (progress < 100) {
+        setTimeout(tick, 60 + Math.random() * 80);
+      } else {
+        setTimeout(() => {
+          document.getElementById('loading-screen').style.opacity = '0';
+          setTimeout(() => window.location.href = 'login.html', 800);
+        }, 600);
+      }
+    }
+
+    setTimeout(tick, 400);
+  </script>
+</body>
+
+</html>

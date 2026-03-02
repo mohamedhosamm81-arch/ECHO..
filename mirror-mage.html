@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO – Mirror Mage AI</title>
+    <meta name="description"
+        content="Mirror Mage AI Dashboard – See how the enemy learns your patterns using Queue and Stack data structures." />
+    <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <style>
+        /* ── AI Dashboard Specific Styles ── */
+        .ai-header {
+            text-align: center;
+            padding: 2rem 0 1.5rem;
+            position: relative;
+        }
+
+        .mage-title-glow {
+            font-family: var(--font-title);
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--clr-secondary), var(--clr-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(191, 0, 255, 0.6));
+        }
+
+        .ai-status-row {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* ── Data Structure Cards ── */
+        .ds-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .ds-card {
+            background: var(--clr-surface);
+            border: 1px solid;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ds-card.queue-card {
+            border-color: rgba(0, 240, 255, 0.25);
+        }
+
+        .ds-card.stack-card {
+            border-color: rgba(191, 0, 255, 0.25);
+        }
+
+        .ds-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .queue-card::before {
+            background: linear-gradient(90deg, transparent, var(--clr-primary), transparent);
+        }
+
+        .stack-card::before {
+            background: linear-gradient(90deg, transparent, var(--clr-secondary), transparent);
+        }
+
+        .ds-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.2rem;
+        }
+
+        .ds-title {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .queue-card .ds-title {
+            color: var(--clr-primary);
+            text-shadow: var(--glow-cyan);
+        }
+
+        .stack-card .ds-title {
+            color: var(--clr-secondary);
+            text-shadow: var(--glow-purple);
+        }
+
+        .ds-badge {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            letter-spacing: 2px;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-queue {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--clr-primary);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .badge-stack {
+            background: rgba(191, 0, 255, 0.1);
+            color: var(--clr-secondary);
+            border: 1px solid rgba(191, 0, 255, 0.3);
+        }
+
+        /* ── Queue Visualization ── */
+        .queue-track {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            overflow: hidden;
+            padding: 0.5rem 0;
+            min-height: 64px;
+        }
+
+        .queue-arrow {
+            font-size: 1.2rem;
+            color: var(--clr-primary);
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+
+        .queue-items {
+            display: flex;
+            gap: 0.3rem;
+            overflow-x: auto;
+            flex: 1;
+            scrollbar-width: none;
+        }
+
+        .queue-items::-webkit-scrollbar {
+            display: none;
+        }
+
+        .q-item {
+            min-width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .q-item .q-label {
+            font-family: var(--font-mono);
+            font-size: 0.5rem;
+            color: var(--clr-primary);
+            letter-spacing: 1px;
+            margin-top: 0.15rem;
+            text-transform: uppercase;
+        }
+
+        .q-item.entering {
+            animation: qEnter 0.5s ease forwards;
+            border-color: #00f0ff;
+            box-shadow: var(--glow-cyan);
+        }
+
+        .q-item.leaving {
+            animation: qLeave 0.5s ease forwards;
+        }
+
+        @keyframes qEnter {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes qLeave {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(-60px);
+                opacity: 0;
+            }
+        }
+
+        .queue-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--clr-muted);
+            letter-spacing: 2px;
+            margin-top: 0.4rem;
+        }
+
+        /* ── Stack Visualization ── */
+        .stack-track {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-height: 200px;
+        }
+
+        .s-item {
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            background: rgba(191, 0, 255, 0.07);
+            border: 1px solid rgba(191, 0, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .s-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--clr-secondary);
+            box-shadow: var(--glow-purple);
+        }
+
+        .s-item.top-item {
+            border-color: var(--clr-secondary);
+            background: rgba(191, 0, 255, 0.14);
+            box-shadow: 0 0 20px rgba(191, 0, 255, 0.15);
+        }
+
+        .s-item.pushing {
+            animation: sPush 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .s-item.popping {
+            animation: sPop 0.5s ease forwards;
+        }
+
+        @keyframes sPush {
+            from {
+                transform: translateY(-40px);
+                opacity: 0;
+                border-color: var(--clr-secondary);
+                box-shadow: var(--glow-purple);
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes sPop {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+                height: 0;
+                padding: 0;
+                margin: 0;
+                border: 0;
+            }
+        }
+
+        .s-name {
+            font-family: var(--font-title);
+            font-size: 0.78rem;
+            color: var(--clr-text);
+            letter-spacing: 1px;
+        }
+
+        .s-score {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--clr-secondary);
+            text-shadow: var(--glow-purple);
+        }
+
+        .s-tag {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            background: rgba(191, 0, 255, 0.15);
+            color: var(--clr-secondary);
+            border: 1px solid rgba(191, 0, 255, 0.3);
+            text-transform: uppercase;
+        }
+
+        .stack-top-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            color: var(--clr-secondary);
+            text-align: center;
+            margin-bottom: 0.5rem;
+            animation: flicker 2s infinite;
+        }
+
+        /* ── Pattern Recognition ── */
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .pattern-chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .pattern-chip:hover {
+            border-color: var(--clr-border-bright);
+            background: rgba(0, 240, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .pattern-icon {
+            font-size: 1.4rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .pattern-name {
+            font-family: var(--font-title);
+            font-size: 0.65rem;
+            letter-spacing: 1.5px;
+            color: var(--clr-text);
+        }
+
+        .pattern-conf {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--clr-primary);
+            margin-top: 0.2rem;
+        }
+
+        /* ── Importance Meter ── */
+        .importance-meter {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .importance-meter:last-child {
+            border-bottom: none;
+        }
+
+        .im-name {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        .im-score {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            width: 30px;
+            text-align: right;
+        }
+
+        .im-bar-track {
+            flex: 2;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .im-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ── Prediction Box ── */
+        .prediction-box {
+            background: linear-gradient(135deg, rgba(191, 0, 255, 0.08), rgba(255, 58, 110, 0.05));
+            border: 1px solid rgba(191, 0, 255, 0.4);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-box::before {
+            content: 'LIVE';
+            position: absolute;
+            top: 0.4rem;
+            right: 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 3px;
+            color: var(--clr-accent);
+            animation: flicker 1.5s infinite;
+        }
+
+        .pred-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+        }
+
+        .pred-move {
+            font-family: var(--font-title);
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--clr-secondary);
+            text-shadow: var(--glow-purple);
+            margin: 0.5rem 0;
+            animation: flicker 4s infinite;
+        }
+
+        .pred-conf {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--clr-muted);
+        }
+
+        /* ── Info Panels ── */
+        .info-panel {
+            padding: 1rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--clr-border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .info-panel-title {
+            font-family: var(--font-title);
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            color: var(--clr-text);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-panel-text {
+            font-size: 0.82rem;
+            color: var(--clr-muted);
+            line-height: 1.7;
+        }
+
+        /* Sim controls */
+        .sim-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <nav class="nav">
+        <a href="home.html" class="nav-logo">ECHO</a>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="profile.html">👤 Profile</a></li>
+            <li><a href="mirror-mage.html">🧠 Mirror Mage</a></li>
+            <li><a href="leaderboard.html">🏆 Leaderboard</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="nav-avatar" id="nav-avatar">⬡</div>
+            <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+
+                <!-- Header -->
+                <div class="ai-header reveal">
+                    <div style="font-size:3rem;animation:float 3s ease-in-out infinite;">🪞</div>
+                    <h1 class="mage-title-glow">MIRROR MAGE AI</h1>
+                    <p
+                        style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-muted);letter-spacing:3px;margin-top:0.5rem;">
+                        ADAPTIVE NEURAL COMBAT SYSTEM v4.2.0</p>
+                    <div class="ai-status-row">
+                        <span class="stat-badge cyan">⚡ ACTIVE LEARNING</span>
+                        <span class="stat-badge purple">🧠 QUEUE: 33/50 ACTIONS</span>
+                        <span class="stat-badge red">📚 STACK: 8 SIGNATURES</span>
+                        <span class="stat-badge gold">📈 ADAPTATION: 72%</span>
+                    </div>
+                </div>
+
+                <!-- Queue + Stack Visualizations -->
+                <div class="ds-container reveal">
+
+                    <!-- SHORT-TERM MEMORY: QUEUE (FIFO) -->
+                    <div class="ds-card queue-card">
+                        <div class="ds-header">
+                            <div>
+                                <div class="ds-title">📥 SHORT-TERM MEMORY</div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.65rem;color:var(--clr-muted);letter-spacing:1.5px;margin-top:0.2rem;">
+                                    QUEUE — FIFO (First In, First Out)</div>
+                            </div>
+                            <span class="ds-badge badge-queue" id="q-count">33/50</span>
+                        </div>
+
+                        <div class="queue-labels">
+                            <span>← DEQUEUE (front)</span>
+                            <span>ENQUEUE (back) →</span>
+                        </div>
+                        <div class="queue-track">
+                            <div class="queue-arrow">◀</div>
+                            <div class="queue-items" id="queue-items"></div>
+                            <div class="queue-arrow">▶</div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="prediction-box" style="margin-bottom:1rem;">
+                            <div class="pred-label">Predicted Next Move</div>
+                            <div class="pred-move" id="pred-move">QUANTUM BLADE</div>
+                            <div class="pred-conf">Confidence: <span id="pred-conf"
+                                    style="color:var(--clr-primary);">87%</span> · Pattern #3</div>
+                        </div>
+
+                        <div
+                            style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:2px;color:var(--clr-muted);margin-bottom:0.5rem;">
+                            RECENT DETECTED PATTERNS</div>
+                        <div class="pattern-grid" id="pattern-grid">
+                            <!-- populated by JS -->
+                        </div>
+
+                        <div class="sim-controls">
+                            <button class="btn btn-secondary" onclick="enqueueAction()"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">+ Add
+                                Action</button>
+                            <button class="btn btn-danger" onclick="dequeueAction()"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">← Dequeue</button>
+                            <button class="btn btn-primary" onclick="autoSimQueue()" id="auto-q-btn"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">▶ Auto
+                                Simulate</button>
+                        </div>
+                    </div>
+
+                    <!-- LONG-TERM MEMORY: STACK (LIFO) -->
+                    <div class="ds-card stack-card">
+                        <div class="ds-header">
+                            <div>
+                                <div class="ds-title">📚 LONG-TERM MEMORY</div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.65rem;color:var(--clr-muted);letter-spacing:1.5px;margin-top:0.2rem;">
+                                    STACK — LIFO (Last In, First Out)</div>
+                            </div>
+                            <span class="ds-badge badge-stack" id="s-count">8/15</span>
+                        </div>
+
+                        <div class="stack-top-label">▲ TOP (most recent signature)</div>
+                        <div class="stack-track" id="stack-items">
+                            <!-- populated by JS -->
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div
+                            style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:2px;color:var(--clr-muted);margin-bottom:0.8rem;">
+                            IMPORTANCE SCORING</div>
+                        <div id="importance-list">
+                            <!-- populated by JS -->
+                        </div>
+
+                        <div class="sim-controls">
+                            <button class="btn btn-purple" onclick="pushSignature()"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">▲ Push
+                                Signature</button>
+                            <button class="btn btn-danger" onclick="popSignature()"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">▼ Pop &amp;
+                                Replay</button>
+                            <button class="btn btn-primary" onclick="autoSimStack()" id="auto-s-btn"
+                                style="font-size:0.65rem;padding:0.5rem 0.9rem;letter-spacing:1px;">▶ Auto
+                                Simulate</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Panels -->
+                <div class="grid-3 reveal" style="margin-bottom:2rem;">
+                    <div class="info-panel">
+                        <div class="info-panel-title">🔍 Pattern Recognition</div>
+                        <div class="info-panel-text">
+                            The Mirror Mage scans the FIFO queue every 5 actions, looking for repeating sequences. When
+                            a pattern repeats 3+ times, it's flagged with a confidence score. Higher confidence triggers
+                            immediate counter-strategy deployment.
+                        </div>
+                    </div>
+                    <div class="info-panel">
+                        <div class="info-panel-title" style="color:var(--clr-secondary);">📈 Adaptive Difficulty</div>
+                        <div class="info-panel-text">
+                            Adaptation level scales 0–100%. Below 40%: basic reactions. 40–70%: tactical predictions.
+                            Above 70%: the Mage plays your own signature combos back against you with amplified damage
+                            (+15–40%).
+                        </div>
+                    </div>
+                    <div class="info-panel">
+                        <div class="info-panel-title" style="color:var(--clr-accent);">🧠 Psychological Impact</div>
+                        <div class="info-panel-text">
+                            Seeing your own moves reflected back creates a "Mirror Effect" — disorientation and
+                            hesitation. Players tend to deviate from patterns, making them less effective. The Mage
+                            exploits this momentary chaos.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adaptation Timeline -->
+                <div class="glass-card reveal" style="margin-bottom:2rem;">
+                    <div class="section-title">📡 Live Adaptation Feed</div>
+                    <p class="section-subtitle">Real-time learning events from this session</p>
+                    <div id="adapt-feed"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ─── Data ───────────────────────────────────────────────────────
+        const ACTIONS = [
+            { icon: '⚡', label: 'Q-BLADE' },
+            { icon: '🌀', label: 'S-DASH' },
+            { icon: '🔥', label: 'E-BURST' },
+            { icon: '🛡️', label: 'M-WARD' },
+            { icon: '👁️', label: 'T-SIGHT' },
+            { icon: '💥', label: 'COMBO' },
+            { icon: '🎯', label: 'STRIKE' },
+            { icon: '🌊', label: 'WAVE' },
+            { icon: '⭕', label: 'SPIN' },
+            { icon: '🔱', label: 'PIERCE' },
+        ];
+
+        const SIGNATURES = [
+            { name: 'QUANTUM BLADE → ECHO BURST', score: 9.4, tag: 'LETHAL' },
+            { name: 'SHADOW DASH → STRIKE ×3', score: 8.7, tag: 'COMBO' },
+            { name: 'MIRROR WARD COUNTER', score: 7.9, tag: 'DEFENSIVE' },
+            { name: 'TRIPLE SPIN FINISH', score: 8.2, tag: 'SIGNATURE' },
+            { name: 'PIERCE SPAM BURST', score: 6.5, tag: 'SPAM' },
+            { name: 'TEMPORAL SIGHT RUSH', score: 7.1, tag: 'TACTICAL' },
+            { name: 'WAVE CANCEL COMBO', score: 8.0, tag: 'ADVANCED' },
+            { name: 'ECHO OBLITERATION', score: 9.8, tag: 'ULTIMATE' },
+        ];
+
+        const PATTERNS = [
+            { icon: '🔄', name: 'Loop Combo', conf: '87%' },
+            { icon: '🎯', name: 'Rush Pattern', conf: '73%' },
+            { icon: '🌀', name: 'Dash-Strike', conf: '91%' },
+            { icon: '💥', name: 'Burst Finish', conf: '65%' },
+            { icon: '🛡️', name: 'Block-Counter', conf: '79%' },
+            { icon: '⚡', name: 'Q-Blade Spam', conf: '82%' },
+        ];
+
+        const PREDICTIONS = [
+            { move: 'QUANTUM BLADE', conf: '87%' },
+            { move: 'SHADOW DASH', conf: '73%' },
+            { move: 'ECHO BURST', conf: '91%' },
+            { move: 'TRIPLE COMBO', conf: '68%' },
+            { move: 'MIRROR COUNTER', conf: '82%' },
+        ];
+
+        // ─── Queue State ─────────────────────────────────────────────────
+        let queue = [];
+        const MAX_Q = 50;
+        let qAutoRunning = false;
+        let qAutoTimer = null;
+
+        function renderQueue() {
+            const container = document.getElementById('queue-items');
+            container.innerHTML = '';
+            queue.forEach((item, i) => {
+                const el = document.createElement('div');
+                el.className = 'q-item';
+                el.innerHTML = `<span>${item.icon}</span><span class="q-label">${item.label}</span>`;
+                if (i === queue.length - 1) el.style.borderColor = 'rgba(0,240,255,0.7)';
+                container.appendChild(el);
+            });
+            document.getElementById('q-count').textContent = `${queue.length}/${MAX_Q}`;
+            setTimeout(() => { container.scrollLeft = container.scrollWidth; }, 10);
+        }
+
+        function enqueueAction() {
+            if (queue.length >= MAX_Q) {
+                showToast('Queue full! Dequeuing oldest action...', 'warning');
+                dequeueAction();
+                return;
+            }
+            const action = ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
+            queue.push(action);
+            renderQueue();
+
+            // Animate last item
+            const items = document.querySelectorAll('.q-item');
+            if (items.length > 0) {
+                const last = items[items.length - 1];
+                last.classList.add('entering');
+                setTimeout(() => last.classList.remove('entering'), 500);
+            }
+
+            // Update prediction randomly
+            const pred = PREDICTIONS[Math.floor(Math.random() * PREDICTIONS.length)];
+            document.getElementById('pred-move').textContent = pred.move;
+            document.getElementById('pred-conf').textContent = pred.conf;
+
+            addAdaptFeed(`Enqueued: <strong>${action.label}</strong> — Queue depth: ${queue.length}`, '#00f0ff');
+        }
+
+        function dequeueAction() {
+            if (queue.length === 0) { showToast('Queue is empty!', 'warning'); return; }
+            const items = document.querySelectorAll('.q-item');
+            if (items.length > 0) {
+                items[0].classList.add('leaving');
+                setTimeout(() => {
+                    queue.shift();
+                    renderQueue();
+                }, 450);
+            }
+            addAdaptFeed(`Dequeued oldest action. Pattern analysis updated.`, '#ff3a6e');
+        }
+
+        function autoSimQueue() {
+            if (qAutoRunning) {
+                clearInterval(qAutoTimer); qAutoRunning = false;
+                document.getElementById('auto-q-btn').textContent = '▶ Auto Simulate';
+                return;
+            }
+            qAutoRunning = true;
+            document.getElementById('auto-q-btn').textContent = '⏹ Stop';
+            qAutoTimer = setInterval(() => {
+                if (Math.random() > 0.35) enqueueAction();
+                else dequeueAction();
+            }, 1200);
+        }
+
+        // ─── Stack State ─────────────────────────────────────────────────
+        let stack = [...SIGNATURES];
+        let sAutoRunning = false;
+        let sAutoTimer = null;
+
+        function renderStack() {
+            const container = document.getElementById('stack-items');
+            container.innerHTML = '';
+            [...stack].reverse().forEach((item, i) => {
+                const el = document.createElement('div');
+                el.className = 's-item' + (i === 0 ? ' top-item' : '');
+                el.innerHTML = `
+      <div>
+        <div class="s-name">${item.name}</div>
+        <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--clr-muted);margin-top:0.2rem;">Importance: ${item.score.toFixed(1)}</div>
+      </div>
+      <span class="s-tag">${item.tag}</span>
+      <div class="s-score">${item.score}</div>`;
+                container.appendChild(el);
+            });
+            document.getElementById('s-count').textContent = `${stack.length}/15`;
+            renderImportance();
+        }
+
+        function renderImportance() {
+            const list = document.getElementById('importance-list');
+            list.innerHTML = '';
+            [...stack].sort((a, b) => b.score - a.score).slice(0, 5).forEach(item => {
+                const pct = (item.score / 10) * 100;
+                const color = item.score >= 9 ? 'var(--clr-accent)' : item.score >= 8 ? 'var(--clr-secondary)' : 'var(--clr-primary)';
+                const el = document.createElement('div');
+                el.className = 'importance-meter';
+                el.innerHTML = `
+      <div class="im-name">${item.name.split('→')[0].trim()}</div>
+      <div class="im-bar-track"><div class="im-bar-fill" style="width:${pct}%;background:${color};box-shadow:0 0 6px ${color};"></div></div>
+      <div class="im-score" style="color:${color}">${item.score}</div>`;
+                list.appendChild(el);
+            });
+        }
+
+        const EXTRA_SIGNATURES = [
+            { name: 'PHANTOM RUSH COMBO', score: 7.5, tag: 'RUSH' },
+            { name: 'VOID STRIKE CHAIN', score: 8.4, tag: 'CHAIN' },
+            { name: 'TEMPORAL BOMB BURST', score: 9.1, tag: 'LETHAL' },
+            { name: 'ECHO REFLECT LOOP', score: 6.8, tag: 'LOOP' },
+            { name: 'QUANTUM FINISHER', score: 9.3, tag: 'ULTIMATE' },
+        ];
+        let extraIdx = 0;
+
+        function pushSignature() {
+            if (stack.length >= 15) { showToast('Stack is full (max 15)!', 'warning'); return; }
+            const sig = EXTRA_SIGNATURES[extraIdx % EXTRA_SIGNATURES.length];
+            extraIdx++;
+            stack.push(sig);
+            renderStack();
+            const items = document.querySelectorAll('.s-item');
+            if (items.length > 0) {
+                items[0].classList.add('pushing');
+                setTimeout(() => items[0].classList.remove('pushing'), 600);
+            }
+            addAdaptFeed(`Signature stored: <strong>${sig.name}</strong> (score: ${sig.score})`, '#bf00ff');
+            showToast(`Stack: "${sig.name}" pushed! Score: ${sig.score}`, 'success');
+        }
+
+        function popSignature() {
+            if (stack.length === 0) { showToast('Stack is empty!', 'warning'); return; }
+            const sig = stack[stack.length - 1];
+            const items = document.querySelectorAll('.s-item');
+            if (items.length > 0) {
+                items[0].classList.add('popping');
+                setTimeout(() => {
+                    stack.pop();
+                    renderStack();
+                }, 450);
+            }
+            addAdaptFeed(`Mirror Mage is replaying <strong>${sig.name}</strong> against you! (+30% damage)`, '#ff3a6e');
+            showToast(`Mirror Mage replays "${sig.name}"! ⚠️`, 'error', 4000);
+        }
+
+        function autoSimStack() {
+            if (sAutoRunning) {
+                clearInterval(sAutoTimer); sAutoRunning = false;
+                document.getElementById('auto-s-btn').textContent = '▶ Auto Simulate';
+                return;
+            }
+            sAutoRunning = true;
+            document.getElementById('auto-s-btn').textContent = '⏹ Stop';
+            sAutoTimer = setInterval(() => {
+                if (Math.random() > 0.4 && stack.length < 12) pushSignature();
+                else popSignature();
+            }, 2200);
+        }
+
+        // ─── Activity Feed ────────────────────────────────────────────────
+        const feedMsgs = [
+            { color: '#00f0ff', text: 'Queue analyzed. Pattern "Dash-Strike" detected with 91% confidence.' },
+            { color: '#bf00ff', text: 'Stack updated — "ECHO OBLITERATION" marked as Priority Signature (9.8).' },
+            { color: '#ff3a6e', text: 'Mirror Mage replayed "QUANTUM BLADE → ECHO BURST" — Player took 840 dmg.' },
+            { color: '#ffd700', text: 'Adaptation level reached 72% — Mage unlocked Advanced Pattern Mode.' },
+            { color: '#00ff88', text: 'Short-term memory cleared. Fresh tactical analysis cycle started.' },
+        ];
+
+        function addAdaptFeed(text, color) {
+            const feed = document.getElementById('adapt-feed');
+            const el = document.createElement('div');
+            el.className = 'activity-item';
+            el.style.animation = 'fadeInUp 0.4s ease';
+            el.innerHTML = `
+    <div class="activity-dot" style="background:${color};color:${color};width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:0.4rem;box-shadow:0 0 6px ${color};"></div>
+    <div>
+      <div class="activity-text" style="font-size:0.85rem;">${text}</div>
+      <div class="activity-time" style="font-family:var(--font-mono);font-size:0.65rem;color:#5a6a8a;margin-top:0.2rem;">Just now</div>
+    </div>`;
+            feed.insertBefore(el, feed.firstChild);
+            if (feed.children.length > 10) feed.removeChild(feed.lastChild);
+        }
+
+        // Populate pattern grid
+        const patternGrid = document.getElementById('pattern-grid');
+        PATTERNS.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'pattern-chip';
+            el.innerHTML = `<span class="pattern-icon">${p.icon}</span><div class="pattern-name">${p.name}</div><div class="pattern-conf">${p.conf}</div>`;
+            patternGrid.appendChild(el);
+        });
+
+        // Auto activity feed
+        setInterval(() => {
+            const m = feedMsgs[Math.floor(Math.random() * feedMsgs.length)];
+            addAdaptFeed(m.text, m.color);
+        }, 5000);
+
+        // Initial renders
+        document.addEventListener('DOMContentLoaded', () => {
+            // Pre-fill queue with some actions
+            for (let i = 0; i < 12; i++) {
+                queue.push(ACTIONS[Math.floor(Math.random() * ACTIONS.length)]);
+            }
+            renderQueue();
+            renderStack();
+
+            feedMsgs.forEach((m, i) => setTimeout(() => addAdaptFeed(m.text, m.color), i * 300));
+
+            // Nav avatar
+            const storedUser = sessionStorage.getItem('echo_user');
+            if (storedUser) {
+                const nav = document.getElementById('nav-avatar');
+                if (nav) nav.textContent = storedUser[0].toUpperCase();
+            }
+        });
+    </script>
+</body>
+
+</html>

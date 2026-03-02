@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO – Login</title>
+    <meta name="description" content="Login to the ECHO Echo Realm – Face Your Reflection." />
+    <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            margin: 2rem auto;
+            padding: 2.5rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo .logo-text {
+            font-family: var(--font-title);
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 0.4em;
+            color: var(--clr-primary);
+            text-shadow: var(--glow-cyan);
+            display: block;
+            animation: float 4s ease-in-out infinite, flicker 6s infinite;
+        }
+
+        .login-logo .logo-sub {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            margin-top: 0.3rem;
+            display: block;
+        }
+
+        .login-card {
+            background: rgba(8, 12, 25, 0.92);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            backdrop-filter: blur(30px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.07);
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--clr-primary), transparent);
+        }
+
+        /* scan line on card */
+        .login-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.6), transparent);
+            animation: scan-line 4s linear infinite;
+            opacity: 0.2;
+        }
+
+        .tab-switcher {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.8rem;
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.65rem;
+            background: transparent;
+            border: none;
+            color: var(--clr-muted);
+            font-family: var(--font-title);
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--clr-primary);
+            text-shadow: var(--glow-cyan);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--clr-primary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 240, 255, 0.04);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            color: var(--clr-text);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            border-color: var(--clr-primary);
+            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.12), var(--glow-cyan);
+            background: rgba(0, 240, 255, 0.06);
+        }
+
+        .form-group input::placeholder {
+            color: var(--clr-muted);
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap input {
+            padding-left: 2.5rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--clr-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--clr-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-me input[type="checkbox"] {
+            accent-color: var(--clr-primary);
+        }
+
+        .forgot-link {
+            color: var(--clr-primary);
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            transition: text-shadow 0.3s;
+        }
+
+        .forgot-link:hover {
+            text-shadow: var(--glow-cyan);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            font-family: var(--font-title);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #00b8cc, #00f0ff);
+            color: var(--clr-bg);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .login-btn:hover {
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.7), 0 0 80px rgba(0, 240, 255, 0.3);
+            transform: translateY(-2px) scale(1.01);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-btn .btn-shimmer {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: skewX(-15deg);
+            animation: shimmer 2.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 150%;
+            }
+        }
+
+        .divider-text {
+            text-align: center;
+            color: var(--clr-muted);
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            letter-spacing: 2px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .divider-text::before,
+        .divider-text::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--clr-border);
+        }
+
+        .social-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 0.65rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            color: var(--clr-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .social-btn:hover {
+            background: rgba(0, 240, 255, 0.07);
+            border-color: var(--clr-border-bright);
+            color: var(--clr-primary);
+        }
+
+        /* register form panel */
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        /* Ring decorations – override z-index only (effects.css handles rest) */
+        .corner-deco {
+            z-index: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <div class="page-wrapper">
+        <div class="login-container">
+            <div class="login-logo">
+                <span class="logo-text">ECHO</span>
+                <span class="logo-sub">Face Your Reflection</span>
+            </div>
+
+            <div class="login-card">
+                <div class="tab-switcher">
+                    <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+                    <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+                </div>
+
+                <!-- Login Panel -->
+                <div class="form-panel active" id="panel-login">
+                    <div class="form-group">
+                        <label>Username / Email</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">⬡</span>
+                            <input type="text" id="login-user" placeholder="Enter operative ID..."
+                                autocomplete="username" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="login-pass" placeholder="Enter encryption key..."
+                                autocomplete="current-password" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label class="remember-me">
+                            <input type="checkbox" id="remember" /> Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    <button class="login-btn" onclick="handleLogin()">
+                        <span class="btn-shimmer"></span>
+                        ⚡ Enter the Echo Realm
+                    </button>
+                    <div class="divider-text">OR CONTINUE WITH</div>
+                    <div class="social-row">
+                        <button class="social-btn" title="Google">🌐</button>
+                        <button class="social-btn" title="Discord">💬</button>
+                        <button class="social-btn" title="Steam">🎮</button>
+                    </div>
+                </div>
+
+                <!-- Register Panel -->
+                <div class="form-panel" id="panel-register">
+                    <div class="form-group">
+                        <label>Choose Callsign</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">⬡</span>
+                            <input type="text" id="reg-user" placeholder="Create operative ID..." />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">@</span>
+                            <input type="email" id="reg-email" placeholder="Secure channel address..."
+                                autocomplete="email" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="reg-pass" placeholder="Set encryption key..."
+                                autocomplete="new-password" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="reg-pass2" placeholder="Confirm encryption key..."
+                                autocomplete="new-password" />
+                        </div>
+                    </div>
+                    <button class="login-btn" onclick="handleRegister()"
+                        style="background: linear-gradient(135deg, #7b00cc,#bf00ff); box-shadow: 0 0 20px rgba(191,0,255,0.5);">
+                        <span class="btn-shimmer"></span>
+                        ✨ Create Echo Identity
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            if (!user || !pass) {
+                showToast('Please fill in all fields.', 'warning');
+                return;
+            }
+            // Demo: store session and redirect
+            sessionStorage.setItem('echo_user', user || 'ShadowOp');
+            showToast('Authentication successful. Welcome, Operative.', 'success');
+            setTimeout(() => window.location.href = 'home.html', 1200);
+        }
+
+        function handleRegister() {
+            const user = document.getElementById('reg-user').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const pass2 = document.getElementById('reg-pass2').value;
+            if (!user || !email || !pass || !pass2) {
+                showToast('Please complete all fields.', 'warning');
+                return;
+            }
+            if (pass !== pass2) {
+                showToast('Encryption keys do not match.', 'error');
+                return;
+            }
+            sessionStorage.setItem('echo_user', user);
+            showToast('Echo Identity created. Welcome, ' + user + '.', 'success');
+            setTimeout(() => window.location.href = 'home.html', 1400);
+        }
+
+        // Enter key support
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('panel-login').classList.contains('active')) handleLogin();
+                else handleRegister();
+            }
+        });
+    </script>
+</body>
+
+</html>

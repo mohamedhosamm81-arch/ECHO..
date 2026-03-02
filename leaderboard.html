@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO – Leaderboard</title>
+    <meta name="description"
+        content="ECHO Leaderboard – Top players ranked by skill, adaptation, and fearsome reputation." />
+    <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <style>
+        /* Podium */
+        .podium {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .podium-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .podium-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 2px solid;
+            position: relative;
+        }
+
+        .podium-avatar.gold-ring {
+            border-color: var(--clr-gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .podium-avatar.silver-ring {
+            border-color: #c0c0c0;
+            box-shadow: 0 0 15px rgba(192, 192, 192, 0.4);
+        }
+
+        .podium-avatar.bronze-ring {
+            border-color: #cd7f32;
+            box-shadow: 0 0 15px rgba(205, 127, 50, 0.4);
+        }
+
+        .podium-crown {
+            position: absolute;
+            top: -20px;
+            font-size: 1.2rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .podium-name {
+            font-family: var(--font-title);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-align: center;
+            max-width: 90px;
+        }
+
+        .podium-sr {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--clr-muted);
+        }
+
+        .podium-block {
+            width: 90px;
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .podium-block.b1 {
+            height: 90px;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            color: var(--clr-gold);
+        }
+
+        .podium-block.b2 {
+            height: 70px;
+            background: linear-gradient(180deg, rgba(192, 192, 192, 0.15), rgba(192, 192, 192, 0.03));
+            border: 1px solid rgba(192, 192, 192, 0.3);
+            color: #c0c0c0;
+        }
+
+        .podium-block.b3 {
+            height: 55px;
+            background: linear-gradient(180deg, rgba(205, 127, 50, 0.15), rgba(205, 127, 50, 0.03));
+            border: 1px solid rgba(205, 127, 50, 0.3);
+            color: #cd7f32;
+        }
+
+        /* Table */
+        .lb-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .lb-table th {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--clr-border);
+            text-align: left;
+        }
+
+        .lb-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .lb-table tr:hover td {
+            background: rgba(0, 240, 255, 0.03);
+        }
+
+        .lb-table tr.my-row td {
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .rank-num {
+            font-family: var(--font-title);
+            font-weight: 900;
+            font-size: 1rem;
+            text-align: center;
+            width: 40px;
+        }
+
+        .rank-1 .rank-num {
+            color: var(--clr-gold);
+            text-shadow: var(--glow-gold);
+        }
+
+        .rank-2 .rank-num {
+            color: #c0c0c0;
+        }
+
+        .rank-3 .rank-num {
+            color: #cd7f32;
+        }
+
+        .player-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .player-emoji {
+            font-size: 1.4rem;
+            width: 36px;
+            text-align: center;
+        }
+
+        .player-name {
+            font-family: var(--font-title);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .player-title {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--clr-muted);
+            letter-spacing: 1px;
+            margin-top: 0.1rem;
+        }
+
+        /* Tab filter */
+        .lb-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .lb-tab {
+            padding: 0.5rem 1.2rem;
+            background: transparent;
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            color: var(--clr-muted);
+            font-family: var(--font-title);
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lb-tab.active,
+        .lb-tab:hover {
+            border-color: var(--clr-border-bright);
+            color: var(--clr-primary);
+            background: rgba(0, 240, 255, 0.06);
+        }
+
+        .trend-up {
+            color: var(--clr-green);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+
+        .trend-down {
+            color: var(--clr-accent);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+
+        .trend-same {
+            color: var(--clr-muted);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <nav class="nav">
+        <a href="home.html" class="nav-logo">ECHO</a>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="profile.html">👤 Profile</a></li>
+            <li><a href="mirror-mage.html">🧠 Mirror Mage</a></li>
+            <li><a href="leaderboard.html">🏆 Leaderboard</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="nav-avatar" id="nav-avatar">⬡</div>
+            <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+
+                <div class="reveal" style="text-align:center;padding:2rem 0 0.5rem;">
+                    <h1 class="section-title" style="justify-content:center;font-size:2rem;">🏆 LEADERBOARD</h1>
+                    <p class="section-subtitle" style="text-align:center;">Echo Realm Season 14 Rankings</p>
+                </div>
+
+                <!-- Podium -->
+                <div class="podium reveal">
+                    <div class="podium-slot">
+                        <div class="podium-avatar silver-ring" style="background:rgba(192,192,192,0.08);">🗡️</div>
+                        <div class="podium-name" style="color:#c0c0c0;">VOID_REAPER</div>
+                        <div class="podium-sr">SR 3,201</div>
+                        <div class="podium-block b2">2</div>
+                    </div>
+                    <div class="podium-slot" style="order:-1;">
+                        <div class="podium-avatar gold-ring"
+                            style="background:rgba(255,215,0,0.08);width:86px;height:86px;font-size:2.4rem;">👑
+                            <span class="podium-crown">👑</span>
+                        </div>
+                        <div class="podium-name" style="color:var(--clr-gold);font-size:0.9rem;">PHANTOM_X</div>
+                        <div class="podium-sr" style="color:var(--clr-gold);">SR 3,847</div>
+                        <div class="podium-block b1" style="width:100px;height:100px;">1</div>
+                    </div>
+                    <div class="podium-slot">
+                        <div class="podium-avatar bronze-ring" style="background:rgba(205,127,50,0.08);">🔥</div>
+                        <div class="podium-name" style="color:#cd7f32;">SHADOW_OP_7</div>
+                        <div class="podium-sr">SR 2,847</div>
+                        <div class="podium-block b3">3</div>
+                    </div>
+                </div>
+
+                <!-- Tab Filter -->
+                <div class="lb-tabs reveal">
+                    <button class="lb-tab active" onclick="filterLB('skill', this)">⭐ Skill Rating</button>
+                    <button class="lb-tab" onclick="filterLB('adaptive', this)">🧠 Most Adaptive</button>
+                    <button class="lb-tab" onclick="filterLB('feared', this)">😱 Most Feared by Mage</button>
+                    <button class="lb-tab" onclick="filterLB('kd', this)">💀 K/D Ratio</button>
+                </div>
+
+                <!-- Leaderboard Table -->
+                <div class="glass-card reveal">
+                    <table class="lb-table" id="lb-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px;">Rank</th>
+                                <th>Player</th>
+                                <th>SR</th>
+                                <th>K/D</th>
+                                <th>Adaptation</th>
+                                <th>Mage Defeats</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lb-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Extra Category Stats -->
+                <div class="grid-3 reveal" style="margin-top:2rem;">
+                    <div class="glass-card" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:0.5rem;">🎯</div>
+                        <div class="section-title" style="justify-content:center;font-size:1rem;">Most Adaptive</div>
+                        <p class="section-subtitle" style="text-align:center;margin-bottom:1rem;">Player who best
+                            counters Mirror Mage</p>
+                        <div
+                            style="font-family:var(--font-title);font-size:1.2rem;color:var(--clr-green);text-shadow:var(--glow-green);">
+                            VOID_REAPER</div>
+                        <div
+                            style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);margin-top:0.3rem;">
+                            Adaptation Score: 94%</div>
+                    </div>
+                    <div class="glass-card" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:0.5rem;">😱</div>
+                        <div class="section-title" style="justify-content:center;font-size:1rem;">Most Feared</div>
+                        <p class="section-subtitle" style="text-align:center;margin-bottom:1rem;">Player Mirror Mage
+                            fears most</p>
+                        <div
+                            style="font-family:var(--font-title);font-size:1.2rem;color:var(--clr-accent);text-shadow:var(--glow-read);">
+                            PHANTOM_X</div>
+                        <div
+                            style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);margin-top:0.3rem;">
+                            Mage defeated 47 times</div>
+                    </div>
+                    <div class="glass-card" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:0.5rem;">⭐</div>
+                        <div class="section-title" style="justify-content:center;font-size:1rem;">Highest Level</div>
+                        <p class="section-subtitle" style="text-align:center;margin-bottom:1rem;">Top-level operative
+                            this season</p>
+                        <div
+                            style="font-family:var(--font-title);font-size:1.2rem;color:var(--clr-gold);text-shadow:var(--glow-gold);">
+                            ECHO_APEX</div>
+                        <div
+                            style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);margin-top:0.3rem;">
+                            Level 99 · 2,847h playtime</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const storedUser = sessionStorage.getItem('echo_user') || 'SHADOW_OP_7';
+        const nav = document.getElementById('nav-avatar');
+        if (nav) nav.textContent = storedUser[0].toUpperCase();
+
+        const players = [
+            { rank: 1, name: 'PHANTOM_X', icon: '👑', title: 'Echo Legend', sr: 3847, kd: 6.12, adapt: '94%', mageD: 47, trend: '+2' },
+            { rank: 2, name: 'VOID_REAPER', icon: '🗡️', title: 'Shadow Master', sr: 3201, kd: 5.44, adapt: '91%', mageD: 38, trend: '▶' },
+            { rank: 3, name: storedUser.toUpperCase(), icon: '🎭', title: 'Shadow Slayer', sr: 2847, kd: 4.28, adapt: '72%', mageD: 28, trend: '+5', isMe: true },
+            { rank: 4, name: 'NEON_GHOST', icon: '⚡', title: 'Temporal Mage', sr: 2641, kd: 4.01, adapt: '68%', mageD: 22, trend: '-1' },
+            { rank: 5, name: 'ECHO_APEX', icon: '🌟', title: 'Echo Ascendant', sr: 2590, kd: 3.88, adapt: '81%', mageD: 34, trend: '+3' },
+            { rank: 6, name: 'DARK_PULSE', icon: '💀', title: 'Combo Destroyer', sr: 2450, kd: 3.67, adapt: '65%', mageD: 19, trend: '-2' },
+            { rank: 7, name: 'SIGMA_BLADE', icon: '🔱', title: 'Quantum Striker', sr: 2310, kd: 3.55, adapt: '77%', mageD: 25, trend: '+1' },
+            { rank: 8, name: 'IRIS_PRIME', icon: '🌀', title: 'Mirror Breaker', sr: 2180, kd: 3.20, adapt: '88%', mageD: 41, trend: '+6' },
+            { rank: 9, name: 'VORTEX_5', icon: '🌊', title: 'Wave Rider', sr: 2095, kd: 3.10, adapt: '59%', mageD: 14, trend: '-3' },
+            { rank: 10, name: 'ALPHA_ZERO', icon: '🎯', title: 'Precision Ghost', sr: 1988, kd: 2.98, adapt: '62%', mageD: 11, trend: '▶' },
+        ];
+
+        function renderLB(data) {
+            const tbody = document.getElementById('lb-body');
+            tbody.innerHTML = '';
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = (p.rank === 1 ? 'rank-1' : p.rank === 2 ? 'rank-2' : p.rank === 3 ? 'rank-3' : '') + (p.isMe ? ' my-row' : '');
+                const trendCls = p.trend.startsWith('+') ? 'trend-up' : p.trend === '▶' ? 'trend-same' : 'trend-down';
+                tr.innerHTML = `
+        <td><div class="rank-num">${p.rank}</div></td>
+        <td><div class="player-cell">
+          <div class="player-emoji">${p.icon}</div>
+          <div>
+            <div class="player-name">${p.name}${p.isMe ? ' <span style="font-size:0.6rem;color:var(--clr-primary);font-family:var(--font-mono);letter-spacing:1px;">(YOU)</span>' : ''}</div>
+            <div class="player-title">${p.title}</div>
+          </div>
+        </div></td>
+        <td style="font-family:var(--font-title);color:${p.rank <= 3 ? 'var(--clr-gold)' : 'var(--clr-primary)'}">${p.sr.toLocaleString()}</td>
+        <td style="font-family:var(--font-mono)">${p.kd}</td>
+        <td><div class="xp-bar-track" style="width:80px;display:inline-block;">
+          <div class="xp-bar-fill" data-width="${p.adapt}" style="${parseInt(p.adapt) >= 80 ? 'box-shadow:var(--glow-green);background:linear-gradient(90deg,#00cc66,#00ff88);' : ''}"></div>
+        </div> <span style="font-family:var(--font-mono);font-size:0.75rem;margin-left:0.3rem;">${p.adapt}</span></td>
+        <td style="font-family:var(--font-mono);color:var(--clr-accent)">${p.mageD}</td>
+        <td class="${trendCls}">${p.trend}</td>`;
+                tbody.appendChild(tr);
+            });
+            animateBars();
+        }
+
+        function filterLB(type, btn) {
+            document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            let sorted = [...players];
+            if (type === 'skill') sorted.sort((a, b) => b.sr - a.sr);
+            else if (type === 'adaptive') sorted.sort((a, b) => parseInt(b.adapt) - parseInt(a.adapt));
+            else if (type === 'feared') sorted.sort((a, b) => b.mageD - a.mageD);
+            else if (type === 'kd') sorted.sort((a, b) => b.kd - a.kd);
+            sorted.forEach((p, i) => p.rank = i + 1);
+            renderLB(sorted);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => renderLB(players));
+    </script>
+</body>
+
+</html>

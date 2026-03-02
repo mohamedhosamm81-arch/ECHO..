@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO – Home</title>
+    <meta name="description" content="ECHO Home Dashboard – Your mission overview, XP, and Mirror Mage status." />
+    <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <style>
+        /* Hero Title */
+        .hero-section {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            position: relative;
+        }
+
+        .echo-title {
+            font-family: var(--font-title);
+            font-size: clamp(5rem, 15vw, 10rem);
+            font-weight: 900;
+            letter-spacing: 0.5em;
+            color: var(--clr-primary);
+            text-shadow: 0 0 30px #00f0ff, 0 0 80px rgba(0, 240, 255, 0.4), 0 0 150px rgba(0, 240, 255, 0.2);
+            animation: float 5s ease-in-out infinite, flicker 8s infinite;
+            position: relative;
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .echo-title::before {
+            content: 'ECHO';
+            position: absolute;
+            inset: 0;
+            color: var(--clr-secondary);
+            animation: glitch 5s infinite 0.05s;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .hero-sub {
+            font-family: var(--font-mono);
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            letter-spacing: 6px;
+            color: var(--clr-muted);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .hero-tagline {
+            margin-top: 1rem;
+            color: rgba(224, 234, 255, 0.6);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .hero-cta {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Quick Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 1.2rem 1.5rem;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--clr-border-bright);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-color, var(--clr-primary));
+            box-shadow: 0 0 10px var(--accent-color, var(--clr-primary));
+        }
+
+        .stat-card-icon {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-card-value {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent-color, var(--clr-primary));
+            text-shadow: 0 0 10px var(--accent-color, var(--clr-primary));
+            line-height: 1;
+        }
+
+        .stat-card-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 2px;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            margin-top: 0.3rem;
+        }
+
+        /* XP Section */
+        .xp-section {
+            margin-bottom: 2rem;
+        }
+
+        .player-level-row {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .level-badge {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--clr-primary), var(--clr-secondary), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--clr-bg);
+            animation: rotate-slow 10s linear infinite;
+            flex-shrink: 0;
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-name {
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            color: var(--clr-text);
+            letter-spacing: 2px;
+        }
+
+        .level-title {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--clr-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 0.2rem;
+        }
+
+        /* Mirror Mage Alert */
+        .mage-alert {
+            background: linear-gradient(135deg, rgba(191, 0, 255, 0.08), rgba(255, 58, 110, 0.05));
+            border: 1px solid rgba(191, 0, 255, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 1.3rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        .mage-alert::before {
+            content: 'LEARNING';
+            position: absolute;
+            top: 0.4rem;
+            right: 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: var(--clr-secondary);
+            animation: flicker 2s infinite;
+        }
+
+        .mage-icon {
+            font-size: 2.4rem;
+            animation: float 3s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        .mage-info {
+            flex: 1;
+        }
+
+        .mage-name {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            color: var(--clr-secondary);
+            text-shadow: var(--glow-purple);
+            letter-spacing: 2px;
+        }
+
+        .mage-desc {
+            font-size: 0.85rem;
+            color: var(--clr-muted);
+            margin-top: 0.2rem;
+        }
+
+        .mage-bar-wrap {
+            margin-top: 0.6rem;
+        }
+
+        /* News Feed / Activity Log */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 0.4rem;
+            box-shadow: 0 0 6px currentColor;
+        }
+
+        .activity-text {
+            font-size: 0.88rem;
+            color: var(--clr-text);
+            line-height: 1.4;
+        }
+
+        .activity-time {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--clr-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Match History */
+        .match-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            border: 1px solid transparent;
+            margin-bottom: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .match-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--clr-border);
+        }
+
+        .match-result {
+            font-family: var(--font-title);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            min-width: 50px;
+            text-align: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .match-result.win {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--clr-green);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .match-result.loss {
+            background: rgba(255, 58, 110, 0.1);
+            color: var(--clr-accent);
+            border: 1px solid rgba(255, 58, 110, 0.3);
+        }
+
+        .match-result.draw {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--clr-gold);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .match-name {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .match-kd {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--clr-muted);
+        }
+
+        .match-time {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--clr-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="home.html" class="nav-logo">ECHO</a>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="profile.html">👤 Profile</a></li>
+            <li><a href="mirror-mage.html">🧠 Mirror Mage</a></li>
+            <li><a href="leaderboard.html">🏆 Leaderboard</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <span id="nav-user"
+                style="font-family:var(--font-mono);font-size:0.72rem;color:var(--clr-muted);letter-spacing:1px;"></span>
+            <div class="nav-avatar" id="nav-avatar">⬡</div>
+            <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+
+                <!-- Hero -->
+                <div class="hero-section reveal">
+                    <div class="echo-title">ECHO</div>
+                    <p class="hero-sub">Face Your Reflection</p>
+                    <p class="hero-tagline">The better you play, the harder your enemy becomes.</p>
+                    <div class="hero-cta">
+                        <a href="mirror-mage.html" class="btn btn-primary">⚡ View Mirror Mage AI</a>
+                        <a href="profile.html" class="btn btn-secondary">👤 My Profile</a>
+                    </div>
+                </div>
+
+                <!-- Mirror Mage Alert -->
+                <div class="mage-alert reveal">
+                    <div class="mage-icon">🪞</div>
+                    <div class="mage-info">
+                        <div class="mage-name">MIRROR MAGE — ADAPTING</div>
+                        <div class="mage-desc">The Mirror Mage has analyzed 47 of your actions and learned 3 new
+                            patterns. Proceed with caution.</div>
+                        <div class="mage-bar-wrap">
+                            <div class="xp-bar-track" style="margin-top:0.5rem;">
+                                <div class="xp-bar-fill" data-width="72%"
+                                    style="background:linear-gradient(90deg,#7b00cc,#bf00ff);box-shadow:var(--glow-purple);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="mirror-mage.html" class="btn btn-purple" style="flex-shrink:0;">Analyze</a>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-row reveal">
+                    <div class="stat-card" style="--accent-color: var(--clr-primary)">
+                        <span class="stat-card-icon">⚔️</span>
+                        <div class="stat-card-value" data-count="47">0</div>
+                        <div class="stat-card-label">Player Level</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--clr-gold)">
+                        <span class="stat-card-icon">⭐</span>
+                        <div class="stat-card-value" data-count="128400">0</div>
+                        <div class="stat-card-label">Total XP</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--clr-green)">
+                        <span class="stat-card-icon">🎯</span>
+                        <div class="stat-card-value"><span data-count="2847">0</span></div>
+                        <div class="stat-card-label">Skill Rating</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--clr-secondary)">
+                        <span class="stat-card-icon">🪞</span>
+                        <div class="stat-card-value" data-count="72">0</div>
+                        <div class="stat-card-label">Mage Adaptation %</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--clr-accent)">
+                        <span class="stat-card-icon">💀</span>
+                        <div class="stat-card-value" data-count="1284">0</div>
+                        <div class="stat-card-label">Kills</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--clr-orange)">
+                        <span class="stat-card-icon">🔥</span>
+                        <div class="stat-card-value" data-count="96">0</div>
+                        <div class="stat-card-label">Win Rate %</div>
+                    </div>
+                </div>
+
+                <!-- XP Bar + Recent Matches -->
+                <div class="grid-2 reveal">
+                    <!-- XP Bar Card -->
+                    <div class="glass-card">
+                        <div class="section-title">⚡ Operative Status</div>
+                        <p class="section-subtitle">Level 47 → 48 Progression</p>
+
+                        <div class="player-level-row">
+                            <div class="level-badge">47</div>
+                            <div class="level-info">
+                                <div class="level-name" id="display-name">SHADOW_OP_7</div>
+                                <div class="level-title">Shadow Slayer · Combo Master</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:1.5rem;">
+                            <div class="xp-bar-label">
+                                <span>XP Progress</span>
+                                <span>12,400 / 15,000</span>
+                            </div>
+                            <div class="xp-bar-track">
+                                <div class="xp-bar-fill" data-width="83%"></div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);letter-spacing:1px;">
+                                    RANK</div>
+                                <div
+                                    style="font-family:var(--font-title);font-size:1rem;color:var(--clr-gold);text-shadow:var(--glow-gold);margin-top:0.2rem;">
+                                    PHANTOM ★★★★</div>
+                            </div>
+                            <div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);letter-spacing:1px;">
+                                    PLAYTIME</div>
+                                <div
+                                    style="font-family:var(--font-title);font-size:1rem;color:var(--clr-primary);margin-top:0.2rem;">
+                                    847h 23m</div>
+                            </div>
+                            <div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);letter-spacing:1px;">
+                                    K/D RATIO</div>
+                                <div
+                                    style="font-family:var(--font-title);font-size:1rem;color:var(--clr-green);text-shadow:var(--glow-green);margin-top:0.2rem;">
+                                    4.28</div>
+                            </div>
+                            <div>
+                                <div
+                                    style="font-family:var(--font-mono);font-size:0.7rem;color:var(--clr-muted);letter-spacing:1px;">
+                                    STREAK</div>
+                                <div
+                                    style="font-family:var(--font-title);font-size:1rem;color:var(--clr-accent);text-shadow:var(--glow-read);margin-top:0.2rem;">
+                                    🔥 11W</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Matches -->
+                    <div class="glass-card">
+                        <div class="section-title">🕹️ Recent Battles</div>
+                        <p class="section-subtitle">Last 5 combat sessions</p>
+
+                        <div class="match-row">
+                            <span class="match-result win">WIN</span>
+                            <span class="match-name">Echo Breach — Mirror Duel</span>
+                            <span class="match-kd">K/D 8/1</span>
+                            <span class="match-time">12m ago</span>
+                        </div>
+                        <div class="match-row">
+                            <span class="match-result win">WIN</span>
+                            <span class="match-name">Temporal Rift — Squad Mode</span>
+                            <span class="match-kd">K/D 12/3</span>
+                            <span class="match-time">1h ago</span>
+                        </div>
+                        <div class="match-row">
+                            <span class="match-result loss">LOSS</span>
+                            <span class="match-name">Shadow Domain — 1v1</span>
+                            <span class="match-kd">K/D 4/6</span>
+                            <span class="match-time">2h ago</span>
+                        </div>
+                        <div class="match-row">
+                            <span class="match-result win">WIN</span>
+                            <span class="match-name">Quantum Fields — Ranked</span>
+                            <span class="match-kd">K/D 15/2</span>
+                            <span class="match-time">3h ago</span>
+                        </div>
+                        <div class="match-row">
+                            <span class="match-result draw">DRAW</span>
+                            <span class="match-name">Mirror Realm — Survival</span>
+                            <span class="match-kd">K/D 9/9</span>
+                            <span class="match-time">5h ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Feed -->
+                <div class="glass-card reveal" style="margin-top:1.5rem;">
+                    <div class="section-title">📡 Echo Activity Feed</div>
+                    <p class="section-subtitle">Real-time combat intelligence</p>
+                    <div id="activity-feed">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Set player name from session
+        const storedUser = sessionStorage.getItem('echo_user');
+        if (storedUser) {
+            const nameEl = document.getElementById('display-name');
+            if (nameEl) nameEl.textContent = storedUser.toUpperCase();
+            const navUser = document.getElementById('nav-user');
+            if (navUser) navUser.textContent = storedUser.toUpperCase();
+            const navAvatar = document.getElementById('nav-avatar');
+            if (navAvatar) navAvatar.textContent = storedUser[0].toUpperCase();
+        }
+
+        // Populate activity feed
+        const activities = [
+            { color: '#00ff88', text: '<strong>Mirror Mage</strong> learned your Triple Strike combo. Adaptation level increased to 72%.', time: '2 min ago' },
+            { color: '#00f0ff', text: 'You unlocked <strong>Shadow Dash Mastery</strong> — ability upgraded to tier 3.', time: '14 min ago' },
+            { color: '#ffd700', text: 'New title earned: <strong>Echo Phantom</strong> — 10 consecutive ranked wins.', time: '1h ago' },
+            { color: '#bf00ff', text: '<strong>Mirror Mage Short-Term Memory</strong> queue reached capacity. Pattern rotation active.', time: '2h ago' },
+            { color: '#ff3a6e', text: 'Combat Warning: Mirror Mage replayed your own <strong>Quantum Blade</strong> move with +35% power.', time: '3h ago' },
+            { color: '#ff8c00', text: 'Skill Rating increased: <strong>+124 SR</strong> — Ranked match victory.', time: '4h ago' },
+        ];
+
+        const feed = document.getElementById('activity-feed');
+        activities.forEach(a => {
+            const el = document.createElement('div');
+            el.className = 'activity-item';
+            el.innerHTML = `
+      <div class="activity-dot" style="background:${a.color};color:${a.color};"></div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>`;
+            feed.appendChild(el);
+        });
+
+        // Live feed simulation
+        const liveMessages = [
+            { color: '#00f0ff', text: 'Mirror Mage detected a new movement pattern. Adapting...', time: 'Just now' },
+            { color: '#bf00ff', text: 'Stack memory updated — Combo Breaker stored with importance: 9.4', time: 'Just now' },
+            { color: '#ffd700', text: 'XP milestone reached! 1,000 XP since last session.', time: 'Just now' },
+        ];
+
+        let liveIdx = 0;
+        setInterval(() => {
+            const a = liveMessages[liveIdx % liveMessages.length];
+            liveIdx++;
+            const el = document.createElement('div');
+            el.className = 'activity-item';
+            el.style.animation = 'fadeInUp 0.5s ease';
+            el.innerHTML = `
+      <div class="activity-dot" style="background:${a.color};color:${a.color};"></div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>`;
+            feed.insertBefore(el, feed.firstChild);
+            if (feed.children.length > 8) feed.removeChild(feed.lastChild);
+        }, 8000);
+    </script>
+</body>
+
+</html>

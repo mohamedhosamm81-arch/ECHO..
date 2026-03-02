@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO – Settings</title>
+    <meta name="description"
+        content="ECHO Settings – Configure your gaming experience, audio, and Mirror Mage AI parameters." />
+    <!-- Google Fonts with preconnect for fast loading on Netlify/Vercel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <style>
+        /* Settings Sections */
+        .settings-section {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .settings-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--clr-primary), transparent);
+            opacity: 0.4;
+        }
+
+        .settings-section:hover {
+            border-color: var(--clr-border-bright);
+        }
+
+        .settings-group-title {
+            font-family: var(--font-title);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            color: var(--clr-primary);
+            text-shadow: var(--glow-cyan);
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--clr-border);
+        }
+
+        /* Toggle Switch */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-size: 0.9rem;
+            color: var(--clr-text);
+        }
+
+        .setting-desc {
+            font-size: 0.75rem;
+            color: var(--clr-muted);
+            margin-top: 0.2rem;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        /* Toggle */
+        .toggle-wrap {
+            flex-shrink: 0;
+            margin-left: 1rem;
+        }
+
+        .toggle {
+            position: relative;
+            width: 52px;
+            height: 26px;
+            display: inline-block;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--clr-border);
+            border-radius: 26px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--clr-muted);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle input:checked+.toggle-slider {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--clr-primary);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .toggle input:checked+.toggle-slider::before {
+            transform: translateX(26px);
+            background: var(--clr-primary);
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Range Slider */
+        .range-wrap {
+            margin-top: 0.5rem;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .range-row:last-child {
+            border-bottom: none;
+        }
+
+        .range-info {
+            flex: 1;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 140px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--clr-primary);
+            box-shadow: var(--glow-cyan);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .range-val {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--clr-primary);
+            width: 36px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* Select / Dropdown */
+        .setting-select {
+            background: rgba(0, 240, 255, 0.04);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            color: var(--clr-text);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            padding: 0.4rem 0.75rem;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .setting-select:focus {
+            border-color: var(--clr-primary);
+            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.12);
+        }
+
+        .setting-select option {
+            background: var(--clr-bg2);
+        }
+
+        /* AI Config specific */
+        .ai-danger {
+            border-color: rgba(255, 58, 110, 0.3) !important;
+        }
+
+        .ai-danger::before {
+            background: linear-gradient(90deg, transparent, var(--clr-accent), transparent) !important;
+        }
+
+        .ai-danger .settings-group-title {
+            color: var(--clr-accent);
+            text-shadow: var(--glow-read);
+        }
+
+        /* Save button area */
+        .save-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        /* Key binding */
+        .keybind {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: var(--clr-text);
+            transition: var(--transition);
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .keybind:hover {
+            border-color: var(--clr-primary);
+            color: var(--clr-primary);
+            box-shadow: var(--glow-cyan);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <nav class="nav">
+        <a href="home.html" class="nav-logo">ECHO</a>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="profile.html">👤 Profile</a></li>
+            <li><a href="mirror-mage.html">🧠 Mirror Mage</a></li>
+            <li><a href="leaderboard.html">🏆 Leaderboard</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="nav-avatar" id="nav-avatar">⬡</div>
+            <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+
+                <div class="reveal" style="padding-bottom:1.5rem;">
+                    <h1 class="section-title">⚙️ SYSTEM SETTINGS</h1>
+                    <p class="section-subtitle">Configure your Echo Realm experience</p>
+                </div>
+
+                <div class="grid-2 reveal">
+                    <!-- Left Column -->
+                    <div>
+                        <!-- Audio -->
+                        <div class="settings-section">
+                            <div class="settings-group-title">🔊 Audio Configuration</div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Master Sound</div>
+                                    <div class="setting-desc">Enable all audio in the Echo Realm</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="toggle-sound" checked
+                                            onchange="saveSetting('sound', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Combat SFX</div>
+                                    <div class="setting-desc">Weapon impact, ability, and combo sounds</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked onchange="saveSetting('sfx', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Mirror Mage Voice</div>
+                                    <div class="setting-desc">Enemy taunts and behavioral cues</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('mage_voice', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:1rem;">
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Master Volume</div>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="75"
+                                        oninput="updateRange(this, 'vol-master', '%')" />
+                                    <span class="range-val" id="vol-master">75%</span>
+                                </div>
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Music Volume</div>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="50"
+                                        oninput="updateRange(this, 'vol-music', '%')" />
+                                    <span class="range-val" id="vol-music">50%</span>
+                                </div>
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">SFX Volume</div>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="80"
+                                        oninput="updateRange(this, 'vol-sfx', '%')" />
+                                    <span class="range-val" id="vol-sfx">80%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Effects -->
+                        <div class="settings-section">
+                            <div class="settings-group-title">✨ Visual Effects</div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Particle Effects</div>
+                                    <div class="setting-desc">Background particle system (performance impact)</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('particles', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Scanline Overlay</div>
+                                    <div class="setting-desc">CRT-style scanline aesthetic</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked onchange="toggleScanlines(this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Glow Animations</div>
+                                    <div class="setting-desc">Neon glow on UI elements</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked onchange="saveSetting('glow', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Reality Distortion</div>
+                                    <div class="setting-desc">Glitch/distortion effects on Mirror Mage events</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('distortion', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:1rem;">
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Effect Intensity</div>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="80"
+                                        oninput="updateRange(this, 'fx-intensity', '%')" />
+                                    <span class="range-val" id="fx-intensity">80%</span>
+                                </div>
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Brightness</div>
+                                    </div>
+                                    <input type="range" min="50" max="150" value="100"
+                                        oninput="updateRange(this, 'brightness', '%')" />
+                                    <span class="range-val" id="brightness">100%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <!-- Gameplay -->
+                        <div class="settings-section">
+                            <div class="settings-group-title">🎮 Gameplay</div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Difficulty Mode</div>
+                                    <div class="setting-desc">Base difficulty before Mirror Mage adaptation</div>
+                                </div>
+                                <select class="setting-select" onchange="saveSetting('difficulty', this.value)">
+                                    <option value="echo">ECHO (Standard)</option>
+                                    <option value="phantom">PHANTOM (Hard)</option>
+                                    <option value="nightmare" selected>NIGHTMARE (Extreme)</option>
+                                    <option value="mirror">MIRROR (Masochist)</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Combat Tutorial</div>
+                                    <div class="setting-desc">Show in-game hints and ability prompts</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" onchange="saveSetting('tutorial', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Show Damage Numbers</div>
+                                    <div class="setting-desc">Display floating damage in combat</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('damage_numbers', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto-Save Progress</div>
+                                    <div class="setting-desc">Automatically save after each match</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('auto_save', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mirror Mage AI Config -->
+                        <div class="settings-section ai-danger">
+                            <div class="settings-group-title">🪞 Mirror Mage AI Configuration</div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">AI Learning Enabled</div>
+                                    <div class="setting-desc">Allow Mirror Mage to learn from your patterns</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('ai_learning', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Mirror Effect (Signature Replay)</div>
+                                    <div class="setting-desc">Mage replays your best moves against you</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked
+                                            onchange="saveSetting('mirror_effect', this.checked)" />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:1rem;">
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">AI Adaptation Sensitivity</div>
+                                        <div class="setting-desc" style="font-size:0.7rem;color:var(--clr-muted);">
+                                            Higher = Mage learns faster</div>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="7"
+                                        oninput="updateRange(this, 'ai-sensitivity', '/10')"
+                                        style="accent-color:var(--clr-accent);" />
+                                    <span class="range-val" id="ai-sensitivity"
+                                        style="color:var(--clr-accent)">7/10</span>
+                                </div>
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Queue Max Depth</div>
+                                        <div class="setting-desc" style="font-size:0.7rem;color:var(--clr-muted);">
+                                            Actions stored in short-term memory</div>
+                                    </div>
+                                    <input type="range" min="10" max="50" value="30"
+                                        oninput="updateRange(this, 'q-depth', '')"
+                                        style="accent-color:var(--clr-accent);" />
+                                    <span class="range-val" id="q-depth" style="color:var(--clr-accent)">30</span>
+                                </div>
+                                <div class="range-row">
+                                    <div class="range-info">
+                                        <div class="setting-label">Signature Replay Damage Bonus</div>
+                                        <div class="setting-desc" style="font-size:0.7rem;color:var(--clr-muted);">Extra
+                                            damage when Mage replays your moves</div>
+                                    </div>
+                                    <input type="range" min="0" max="50" value="30"
+                                        oninput="updateRange(this, 'replay-dmg', '%')"
+                                        style="accent-color:var(--clr-accent);" />
+                                    <span class="range-val" id="replay-dmg" style="color:var(--clr-accent)">30%</span>
+                                </div>
+                            </div>
+
+                            <div class="setting-row" style="margin-top:0.5rem;">
+                                <div class="setting-info">
+                                    <div class="setting-label" style="color:var(--clr-accent);">⚠️ Reset AI Memory</div>
+                                    <div class="setting-desc">Clear all Mirror Mage learned patterns (irreversible)
+                                    </div>
+                                </div>
+                                <button class="btn btn-danger" onclick="resetAI()"
+                                    style="font-size:0.65rem;padding:0.4rem 0.8rem;letter-spacing:1px;">Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Account -->
+                        <div class="settings-section">
+                            <div class="settings-group-title">👤 Account</div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Operative ID</div>
+                                    <div class="setting-desc" id="account-name" style="color:var(--clr-primary);">
+                                        Loading...</div>
+                                </div>
+                                <button class="btn btn-secondary"
+                                    style="font-size:0.65rem;padding:0.4rem 0.8rem;letter-spacing:1px;">Edit</button>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Data Privacy</div>
+                                    <div class="setting-desc">Share anonymized playstyle data for AI research</div>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <label class="toggle">
+                                        <input type="checkbox" checked />
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label" style="color:var(--clr-accent);">Logout</div>
+                                    <div class="setting-desc">Return to login screen</div>
+                                </div>
+                                <button class="btn btn-danger" onclick="logout()"
+                                    style="font-size:0.65rem;padding:0.4rem 0.8rem;letter-spacing:1px;">Logout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Bar -->
+                <div class="save-row reveal">
+                    <button class="btn btn-secondary" onclick="resetSettings()">↺ Reset to Defaults</button>
+                    <button class="btn btn-primary" onclick="saveAll()">💾 Save Settings</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function updateRange(el, id, suffix) {
+            document.getElementById(id).textContent = el.value + suffix;
+        }
+
+        function toggleScanlines(val) {
+            const sl = document.querySelector('.scanlines');
+            if (sl) sl.style.display = val ? 'block' : 'none';
+            saveSetting('scanlines', val);
+        }
+
+        function saveSetting(key, val) {
+            localStorage.setItem('echo_' + key, JSON.stringify(val));
+        }
+
+        function saveAll() {
+            showToast('Settings saved successfully! ⚡', 'success');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset all settings to default?')) {
+                showToast('Settings reset to defaults.', 'info');
+            }
+        }
+
+        function resetAI() {
+            if (confirm('⚠️ Really erase all Mirror Mage learned patterns? This cannot be undone.')) {
+                showToast('Mirror Mage memory wiped. Starting fresh.', 'warning', 4000);
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('echo_user');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const storedUser = sessionStorage.getItem('echo_user') || 'Operative';
+            const nav = document.getElementById('nav-avatar');
+            if (nav) nav.textContent = storedUser[0].toUpperCase();
+            const acc = document.getElementById('account-name');
+            if (acc) acc.textContent = storedUser.toUpperCase();
+        });
+    </script>
+</body>
+
+</html>

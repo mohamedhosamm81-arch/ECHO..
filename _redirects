@@ -1,0 +1,16 @@
+# Netlify Redirects — ECHO Website
+# Ensures all direct page URLs work correctly on Netlify
+
+# Redirect root to loading screen (index.html is default, but just in case)
+/           /index.html   200
+
+# Ensure all HTML pages are served correctly with 200 status
+/login      /login.html   200
+/home       /home.html    200
+/profile    /profile.html 200
+/mirror-mage /mirror-mage.html 200
+/leaderboard /leaderboard.html 200
+/settings   /settings.html 200
+
+# Fallback: any unmatched route → index
+/*          /index.html   200
